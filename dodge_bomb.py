@@ -40,6 +40,7 @@ def gameover(screen: pg.Surface) -> None: # 演習1 ゲームオーバー画面
     fonto = pg.font.Font(None, 100) # Game Overの文字を作成
     txt = fonto.render("Game Over", True, (255, 255, 255))
     txt_rct = txt.get_rect(center=(WIDTH // 2, 300))
+    
     gk_img = pg.image.load("fig/4.png").convert_alpha() # こうかとん画像を読み込む
     gk2_img = gk_img
     gk_img = pg.transform.rotozoom(gk_img, 0, 1)
