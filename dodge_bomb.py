@@ -1,4 +1,5 @@
 import os
+import random # 練習2 randomのインポート（乱数使用）
 import sys
 import pygame as pg
 
@@ -20,6 +21,13 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    bb_img = pg.Surface((20, 20)) # 練習2 爆弾（空のSurfaceの作成）
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10) # 練習2 爆弾（赤い円の描画）
+    bb_rct = bb_img.get_rect() # 練習2 爆弾rectの取得
+    bb_img.set_colorkey((0, 0, 0)) # 練習2 黒部分の透過（爆弾）
+    bb_rct.centerx = random.randint(0, WIDTH) # 練習2 爆弾の初期座標x
+    bb_rct.centery = random.randint(0, HEIGHT) # 練習2 爆弾の初期座標y
+    vx, vy = +5, +5  # 練習2 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -44,6 +52,8 @@ def main():
                 sum_mv[1] += mv[1]
         kk_rct.move_ip(sum_mv)
         screen.blit(kk_img, kk_rct)
+        bb_rct.move_ip(vx, vy)
+        screen.blit(bb_img, bb_rct) # 練習2 爆弾の描画
         pg.display.update()
         tmr += 1
         clock.tick(50)
