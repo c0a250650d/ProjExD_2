@@ -14,6 +14,20 @@ DELTA = {pg.K_UP : (0, -5),
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_bound(rct: pg.Rect): # 練習3 画面外判定
+    """
+    引数：こうかとんRectかばくだんRect（Surfaceじゃないよ）
+    戻り値：タプル（横方向判定結果，縦方向判定結果）
+    画面内ならTrue，画面外ならFalse
+    """
+    yoko, tate = True, True
+    if rct.left < 0 or WIDTH < rct.right: # 横方向のはみだし判定
+        yoko = False
+    if rct.top < 0 or HEIGHT < rct.bottom: # 縦方向のはみだし判定
+        tate = False
+    return yoko,tate
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -32,9 +46,14 @@ def main():
     tmr = 0
     while True:
         for event in pg.event.get():
-            if event.type == pg.QUIT: 
+            if event.type == pg.QUIT:
                 return
-        screen.blit(bg_img, [0, 0]) 
+        screen.blit(bg_img, [0, 0])
+
+        if kk_rct.colliderect(bb_rct): #練習4 ゲームオーバー判定
+            print("ゲームオーバー")
+            return #ゲームオーバー
+        screen.blit(bg_img,(0, 0))
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
@@ -46,13 +65,22 @@ def main():
         #     sum_mv[0] -= 5
         # if key_lst[pg.K_RIGHT]:
         #     sum_mv[0] += 5
-        for key, mv in DELTA.items(): #練習1 辞書DELTA使用
+        for key, mv in DELTA.items(): # 練習1 辞書DELTA使用
             if key_lst[key]:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
         kk_rct.move_ip(sum_mv)
+        if check_bound(kk_rct) != (True, True): # 練習3 横か縦のどちらかがはみ出ていたら
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) # 練習3 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)
+
+        bb_rct.move_ip(vx, vy)  # 爆弾の移動
+        yoko, tate = check_bound(bb_rct) #練習3
+        if not yoko:  # 横方向にはみ出ていたら
+            vx *= -1  # vxの符号を反転させる
+        if not tate:  # 縦方向にはみ出ていたら
+            vy *= -1  # vyの符号を反転させる
+        
         screen.blit(bb_img, bb_rct) # 練習2 爆弾の描画
         pg.display.update()
         tmr += 1
