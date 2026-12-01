@@ -50,7 +50,7 @@ def main():
                 return
         screen.blit(bg_img, [0, 0])
 
-        if kk_rct.colliderect(bb_rct): #練習4 ゲームオーバー判定
+        if kk_rct.colliderect(bb_rct): # 練習4 ゲームオーバー判定
             print("ゲームオーバー")
             return #ゲームオーバー
         screen.blit(bg_img,(0, 0))
