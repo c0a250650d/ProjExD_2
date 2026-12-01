@@ -54,8 +54,20 @@ def gameover(screen: pg.Surface) -> None: # 演習1 ゲームオーバー画面
     time.sleep(5) # 5秒間表示
 
 
-
-    
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]: # 演習2 爆弾の拡大加速
+    """
+    引数：なし
+    戻り値：タプル（爆弾画像のリスト，爆弾の加速度のリスト）
+    爆弾の拡大加速
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
 
 
 def main():
@@ -72,8 +84,11 @@ def main():
     bb_rct.centerx = random.randint(0, WIDTH) # 練習2 爆弾の初期座標x
     bb_rct.centery = random.randint(0, HEIGHT) # 練習2 爆弾の初期座標y
     vx, vy = +5, +5  # 練習2 爆弾の速度
+    bb_imgs, bb_accs = init_bb_imgs() # 爆弾画像と加速度のリスト取得
     clock = pg.time.Clock()
     tmr = 0
+    
+    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -105,7 +120,15 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) # 練習3 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
 
-        bb_rct.move_ip(vx, vy)  # 爆弾の移動
+        avx = vx * bb_accs[min(tmr//500, 9)] # 演習2 爆弾の加速拡大
+        avy = vy * bb_accs[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        center = bb_rct.center
+        bb_rct.width = bb_img.get_width()
+        bb_rct.height = bb_img.get_height()
+        bb_rct.center = center
+
+        bb_rct.move_ip(avx, avy)  # 爆弾の移動 
         yoko, tate = check_bound(bb_rct) #練習3
         if not yoko:  # 横方向にはみ出ていたら
             vx *= -1  # vxの符号を反転させる
