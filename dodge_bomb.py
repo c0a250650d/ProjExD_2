@@ -1,6 +1,7 @@
 import os
 import random # 練習2 randomのインポート（乱数使用）
 import sys
+import time # 演習1
 import pygame as pg
 
 
@@ -28,6 +29,35 @@ def check_bound(rct: pg.Rect): # 練習3 画面外判定
     return yoko,tate
 
 
+def gameover(screen: pg.Surface) -> None: # 演習1 ゲームオーバー画面
+    """
+    引数：pg.Surface
+    戻り値：なし
+    5秒間ゲームオーバー画面
+    """
+    gg_img = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
+    gg_img.fill((0, 0, 0, 180))
+    fonto = pg.font.Font(None, 100) # Game Overの文字を作成
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH // 2, 300))
+    gk_img = pg.image.load("fig/4.png").convert_alpha() # こうかとん画像を読み込む
+    gk2_img = gk_img
+    gk_img = pg.transform.rotozoom(gk_img, 0, 1)
+    gk_rct = gk_img.get_rect(center=((WIDTH // 2) - 250, 300))
+    gk2_img = pg.transform.rotozoom(gk2_img, 0, 1)
+    gk2_rct = gk2_img.get_rect(center=((WIDTH // 2) + 250, 300))
+    gg_img.blit(txt, txt_rct) # Surfaceに文字を描画
+    gg_img.blit(gk_img, gk_rct) # Surfaceに画像を描画
+    gg_img.blit(gk2_img, gk2_rct) # Surfaceに画像を描画
+    screen.blit(gg_img, (0, 0)) # ゲーム画面に描画
+    pg.display.update() # 画面更新
+    time.sleep(5) # 5秒間表示
+
+
+
+    
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -52,6 +82,7 @@ def main():
 
         if kk_rct.colliderect(bb_rct): # 練習4 ゲームオーバー判定
             print("ゲームオーバー")
+            gameover(screen) # 演習1
             return #ゲームオーバー
         screen.blit(bg_img,(0, 0))
 
