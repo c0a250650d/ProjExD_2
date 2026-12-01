@@ -70,11 +70,37 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]: # 演習2 爆弾の拡
     return bb_imgs, bb_accs
 
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: # 演習3 こうかとん画像の向き切り替え
+    """
+    引数：なし
+    戻り値：移動量のタプルをキー，こうかとん画像を値とする辞書
+    こうかとんの飛ぶ向きを切り替える
+    """
+    kk_img = pg.image.load("fig/3.png")
+    kk_img_r = pg.transform.flip(kk_img, True, False)
+    kk_dict = {
+        ( 0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),    # キー押下がない場合（左）
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),    # 左
+        (-5,-5): pg.transform.rotozoom(kk_img, -45, 0.9),  # 左上
+        ( 0,-5): pg.transform.rotozoom(kk_img, -90, 0.9),  # 上
+        (+5,-5): pg.transform.rotozoom(kk_img_r, 45, 0.9), # 右上
+        (+5, 0): pg.transform.rotozoom(kk_img_r, 0, 0.9),  # 右
+        (+5,+5): pg.transform.rotozoom(kk_img_r, -45, 0.9),# 右下
+        ( 0,+5): pg.transform.rotozoom(kk_img, 90, 0.9),   # 下
+        (-5,+5): pg.transform.rotozoom(kk_img, 45, 0.9),   # 左下
+    }
+    return kk_dict
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    # kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    # kk_rct = kk_img.get_rect()
+    # kk_rct.center = 300, 200
+    kk_imgs = get_kk_imgs() # 演習3
+    kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_img = pg.Surface((20, 20)) # 練習2 爆弾（空のSurfaceの作成）
@@ -118,6 +144,12 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True): # 練習3 横か縦のどちらかがはみ出ていたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) # 練習3 更新前の位置に戻す
+
+        kk_img = kk_imgs[tuple(sum_mv)]
+        center = kk_rct.center
+        kk_rct = kk_img.get_rect()
+        kk_rct.center = center
+
         screen.blit(kk_img, kk_rct)
 
         avx = vx * bb_accs[min(tmr//500, 9)] # 演習2 爆弾の加速拡大
