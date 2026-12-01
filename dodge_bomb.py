@@ -92,6 +92,22 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: # 演習3 こうかと�
     return kk_dict
 
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]) -> tuple[float, float]: # 演習4 追従型爆弾
+    """
+    引数：爆弾Rect，こうかとんRect，現在の移動方向ベクトル
+    戻り値：正規化された移動方向ベクトル
+    追従型爆弾
+    """
+    x = dst.centerx - org.centerx
+    y = dst.centery - org.centery
+    norm = (x**2 + y**2)**0.5
+    if norm < 300: #距離が300未満の時current_xyに移動させる（ゲームオーバーを防ぐ）
+        return current_xy
+    vx = x / norm * (50**0.5)
+    vy = y / norm * (50**0.5)
+    return vx, vy
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -152,6 +168,7 @@ def main():
 
         screen.blit(kk_img, kk_rct)
 
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy)) # 演習4 追従型爆弾
         avx = vx * bb_accs[min(tmr//500, 9)] # 演習2 爆弾の加速拡大
         avy = vy * bb_accs[min(tmr//500, 9)]
         bb_img = bb_imgs[min(tmr//500, 9)]
